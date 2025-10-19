@@ -1,4 +1,3 @@
-// src/components/TournamentCard.tsx
 import React, { useState } from "react";
 import {
   Card,
@@ -14,11 +13,10 @@ import {
   TextField,
   useTheme,
   useMediaQuery,
-  Grid, // Added Grid for better form layout
+  Grid,
 } from "@mui/material";
 import { motion } from "framer-motion";
 
-// Define the type based on the data in Landing.tsx
 type TournamentProps = {
   name: string;
   location: string;
@@ -29,7 +27,6 @@ type TournamentProps = {
   description: string;
 };
 
-// --- Registration Dialog Component (Incorporating ALL requested fields + Password) ---
 const RegistrationDialog: React.FC<{
   open: boolean;
   onClose: () => void;
@@ -40,10 +37,10 @@ const RegistrationDialog: React.FC<{
     firstName: "",
     lastName: "",
     username: "",
-    email: "", // (Gmail)
+    email: "",
     country: "",
     stateRegion: "",
-    password: "", // NEW REQUIRED FIELD
+    password: "",
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -60,7 +57,7 @@ const RegistrationDialog: React.FC<{
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    // Simple validation check
+
     if (
       !formData.firstName ||
       !formData.email ||
@@ -73,7 +70,6 @@ const RegistrationDialog: React.FC<{
       return;
     }
 
-    // Simulate successful registration
     console.log("Registration Data:", { tournamentName, ...formData });
     alert(
       `Successfully submitted registration for ${tournamentName}! Fee: ${formatCurrency(
@@ -114,7 +110,6 @@ const RegistrationDialog: React.FC<{
           Register for: {tournamentName}
         </DialogTitle>
         <DialogContent sx={{ bgcolor: "#252525", color: "#fff", pt: 2 }}>
-          {/* Registration Fee Box */}
           <Box
             sx={{
               p: 2,
@@ -132,7 +127,6 @@ const RegistrationDialog: React.FC<{
             </Typography>
           </Box>
 
-          {/* Form Fields */}
           <Grid container spacing={2}>
             <Grid item xs={6}>
               <TextField
@@ -187,7 +181,7 @@ const RegistrationDialog: React.FC<{
                 size="small"
               />
             </Grid>
-            {/* --- ADDED PASSWORD FIELD --- */}
+
             <Grid item xs={12}>
               <TextField
                 label="Password"
@@ -246,7 +240,6 @@ const RegistrationDialog: React.FC<{
   );
 };
 
-// --- Tournament Card Component (Styling and Height Reduction) ---
 export const TournamentCard: React.FC<TournamentProps> = ({
   name,
   location,
@@ -258,8 +251,7 @@ export const TournamentCard: React.FC<TournamentProps> = ({
 }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  // Height Reduction: Reduced padding and font sizes slightly
-  const reducedContentHeight = "120px"; // Adjusted for 10% reduction effect
+  const reducedContentHeight = "120px";
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
@@ -274,7 +266,7 @@ export const TournamentCard: React.FC<TournamentProps> = ({
       <motion.div
         whileHover={{
           scale: 1.02,
-          boxShadow: "0 10px 40px rgba(11,132,87,0.8)", // Nice box shadow
+          boxShadow: "0 10px 40px rgba(11,132,87,0.8)",
         }}
         transition={{ type: "spring", stiffness: 200 }}
         style={{ height: "100%" }}
@@ -340,11 +332,11 @@ export const TournamentCard: React.FC<TournamentProps> = ({
 
             <Box
               sx={{
-                height: reducedContentHeight, // Enforce height limit
+                height: reducedContentHeight,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 display: "-webkit-box",
-                WebkitLineClamp: 5, // Adjusted line clamp for 10% height reduction
+                WebkitLineClamp: 5,
                 WebkitBoxOrient: "vertical",
                 mb: 2,
               }}
@@ -371,7 +363,6 @@ export const TournamentCard: React.FC<TournamentProps> = ({
         </Card>
       </motion.div>
 
-      {/* Registration Dialog */}
       <RegistrationDialog
         open={isDialogOpen}
         onClose={() => setIsDialogOpen(false)}

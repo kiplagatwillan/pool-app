@@ -12,39 +12,21 @@ import {
   Collapse,
   IconButton,
   TextField,
-  Chip,
-  CircularProgress,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-
-import Navbar from "../components/NavBar";
 import Hero from "../components/Hero";
 import { TournamentCard } from "../components/TournamentCard";
 import QuoteCarousel from "../components/QuoteCarousel";
 import GameTypes from "../components/GameTypes";
 
-import RegistrationModal from "../components/RegistrationModal";
+import Navbar from "../components/NavBar";
+
+import RegisterModal from "../components/RegistrationModal";
 import LoginModal from "../components/LoginModal";
 
-import SearchIcon from "@mui/icons-material/Search";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
-import SportsBaseballIcon from "@mui/icons-material/SportsBaseball";
-import StarIcon from "@mui/icons-material/Star";
-import PeopleIcon from "@mui/icons-material/People";
-
 import { motion } from "framer-motion";
-import React, { useState, useRef, type RefObject, useMemo } from "react";
+import React, { useState, useRef, type RefObject } from "react";
 
-interface Club {
-  id: number;
-  name: string;
-  location: string;
-  type: string;
-  tables: number;
-  rating: number;
-  description: string;
-  imageUrl: string;
-}
 type CombinedOffering = {
   title: string;
   desc: string;
@@ -53,6 +35,15 @@ type CombinedOffering = {
   image: string;
 };
 type CartItem = CombinedOffering & { quantity: number };
+
+type LoginData = { identifier: string; password: string };
+type RegisterData = {
+  firstName: string;
+  lastName: string;
+  username: string;
+  email: string;
+  password: string;
+};
 
 const combinedOfferings: CombinedOffering[] = [
   {
@@ -74,7 +65,7 @@ const combinedOfferings: CombinedOffering[] = [
     desc: "Flexible and affordable rates for clubs, events, and businesses. Setup and maintenance included.",
     type: "Product",
     price: 299.99,
-    image: "/Pool Billiards lease.jpeg",
+    image: "/Pool  Billiards lease.jpeg",
   },
   {
     title: "iPool Projector System",
@@ -108,7 +99,7 @@ const highValueTournaments = [
     gameType: "9-Ball",
     registrationFee: 500,
     description:
-      "The pinnacle event in professional pool. Bringing together 128 of the world's best players to compete for a record prize fund.",
+      "The pinnacle event in professional pool. Bringing together 128 of the world's best players to compete for a record prize fund. Features a double-elimination bracket leading to a single-elimination final stage, promising intense 9-ball action.",
   },
   {
     name: "Mosconi Cup (Team Event)",
@@ -118,7 +109,7 @@ const highValueTournaments = [
     gameType: "9-Ball (Team)",
     registrationFee: 0,
     description:
-      "An annual transatlantic nine-ball tournament contested between teams representing Europe and the United States.",
+      "An annual transatlantic nine-ball tournament contested between teams representing Europe and the United States. Known for its intense atmosphere and drama. This is an invitation-only event, recognizing the best in team strategy and performance.",
   },
   {
     name: "UK Open Pool Championship",
@@ -128,7 +119,7 @@ const highValueTournaments = [
     gameType: "9-Ball",
     registrationFee: 350,
     description:
-      "One of the most prestigious open tournaments on the calendar, welcoming players of all ranks.",
+      "One of the most prestigious open tournaments on the calendar, welcoming players of all ranks. It features a unique bracket format designed to maximize competitive matches throughout the week, offering a fair chance for emerging talent.",
   },
   {
     name: "European Masters Snooker",
@@ -138,7 +129,7 @@ const highValueTournaments = [
     gameType: "Snooker",
     registrationFee: 450,
     description:
-      "A major ranking tournament in the world of professional snooker.",
+      "A major ranking tournament in the world of professional snooker. Top players compete over multiple rounds of best-of-9 frames leading to a best-of-17 final. Requires high skill, finesse, and tactical endurance.",
   },
   {
     name: "Asian 9-Ball Tour Finals",
@@ -148,7 +139,7 @@ const highValueTournaments = [
     gameType: "9-Ball",
     registrationFee: 400,
     description:
-      "The culminating event of the Asian 9-Ball Tour, where top-ranked players from across Asia and the world gather.",
+      "The culminating event of the Asian 9-Ball Tour, where top-ranked players from across Asia and the world gather. A fast-paced, high-stakes competition known for its aggressive and exciting style of play.",
   },
   {
     name: "The Predator Pro Billiard Series",
@@ -158,183 +149,9 @@ const highValueTournaments = [
     gameType: "10-Ball",
     registrationFee: 600,
     description:
-      "A series of high-level tournaments focused on the challenging 10-Ball format.",
+      "A series of high-level tournaments focused on the challenging 10-Ball format. It attracts a global field and offers significant ranking points for the world tour. Known for state-of-the-art venue setups and rigorous competition.",
   },
 ];
-
-const mockClubs: Club[] = [
-  {
-    id: 1,
-    name: "The Rack Room",
-    location: "Downtown Metropolis",
-    type: "Competitive Hall",
-    tables: 15,
-    rating: 4.8,
-    description:
-      "The premier competitive hall featuring professional-grade Brunswick tables and weekly cash tournaments.",
-    imageUrl:
-      "https://placehold.co/400x250/0a0a0a/00bcd4?text=Competitive+Hall",
-  },
-  {
-    id: 2,
-    name: "Cue & Sip Tavern",
-    location: "East Side Quarter",
-    type: "Casual Bar",
-    tables: 6,
-    rating: 4.2,
-    description:
-      "A laid-back spot with craft beers, pub fare, and vintage 9-foot tables. Great for a casual night out.",
-    imageUrl: "https://placehold.co/400x250/0a0a0a/e91e63?text=Casual+Bar",
-  },
-  {
-    id: 3,
-    name: "Billiards Elite",
-    location: "Northern Suburbs",
-    type: "Upscale Venue",
-    tables: 10,
-    rating: 4.9,
-    description:
-      "High-end, smoke-free environment perfect for corporate events and serious practice. Booking highly recommended.",
-    imageUrl: "https://placehold.co/400x250/0a0a0a/ffeb3b?text=Upscale+Venue",
-  },
-  {
-    id: 4,
-    name: "The Corner Pocket (NYC)",
-    location: "New York City, USA",
-    type: "Student Hangout",
-    tables: 8,
-    rating: 3.9,
-    description:
-      "The cheapest tables in town, always lively, and open until 2 AM. Perfect for students and night owls.",
-    imageUrl: "https://placehold.co/400x250/0a0a0a/8bc34a?text=Student+Hangout",
-  },
-  {
-    id: 5,
-    name: "Champions Billiards",
-    location: "London, UK",
-    type: "Competitive Hall",
-    tables: 20,
-    rating: 4.7,
-    description:
-      "Largest pool hall in the state, focused on league play and intensive training. Home of the regional champions.",
-    imageUrl: "https://placehold.co/400x250/0a0a0a/9c27b0?text=League+Focus",
-  },
-];
-
-const ClubCard: React.FC<{ club: Club }> = ({ club }) => (
-  <Card
-    sx={{
-      height: "100%",
-      display: "flex",
-      flexDirection: "column",
-      bgcolor: "#1E1E1E",
-      color: "white",
-      borderRadius: 4,
-      boxShadow: "0 4px 10px rgba(0, 0, 0, 0.4)",
-      transition: "transform 0.3s, box-shadow 0.3s",
-      "&:hover": {
-        transform: "translateY(-5px)",
-        boxShadow: "0 8px 20px rgba(11, 132, 87, 0.5)",
-      },
-    }}
-  >
-    <CardMedia
-      component="img"
-      height="180"
-      image={club.imageUrl}
-      alt={`${club.name} image`}
-      sx={{ borderTopLeftRadius: 16, borderTopRightRadius: 16 }}
-    />
-    <CardContent sx={{ flexGrow: 1 }}>
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        mb={1}
-      >
-        <Typography
-          gutterBottom
-          variant="h6"
-          component="div"
-          sx={{ fontWeight: 700, color: "primary.main" }}
-        >
-          {club.name}
-        </Typography>
-        <Box
-          display="flex"
-          alignItems="center"
-          sx={{ bgcolor: "rgba(255, 255, 255, 0.1)", borderRadius: 2, px: 1 }}
-        >
-          <StarIcon sx={{ fontSize: 16, color: "yellow", mr: 0.5 }} />
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {club.rating}
-          </Typography>
-        </Box>
-      </Box>
-
-      <Box display="flex" gap={1} mb={2} flexWrap="wrap">
-        <Chip
-          icon={<LocationOnIcon sx={{ fontSize: 14 }} />}
-          label={club.location.split(",")[0].trim()}
-          size="small"
-          sx={{ bgcolor: "#333", color: "white" }}
-        />
-        <Chip
-          icon={<PeopleIcon sx={{ fontSize: 14 }} />}
-          label={club.type}
-          size="small"
-          sx={{ bgcolor: "primary.dark", color: "white" }}
-        />
-        <Chip
-          icon={<SportsBaseballIcon sx={{ fontSize: 14 }} />}
-          label={`${club.tables} Tables`}
-          size="small"
-          sx={{ bgcolor: "#333", color: "white" }}
-        />
-      </Box>
-
-      <Typography
-        variant="body2"
-        color="text.secondary"
-        sx={{ color: "#ccc", mb: 2, height: "3.5em", overflow: "hidden" }}
-      >
-        {club.description}
-      </Typography>
-      <Button
-        variant="contained"
-        color="primary"
-        fullWidth
-        sx={{ mt: "auto", borderRadius: 2 }}
-        onClick={() => console.log(`Navigating to ${club.name} profile...`)}
-      >
-        View Details
-      </Button>
-    </CardContent>
-  </Card>
-);
-
-const LoadingSpinner: React.FC = () => (
-  <Box
-    sx={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      width: "100%",
-      height: "100%",
-      bgcolor: "rgba(0, 0, 0, 0.7)",
-      zIndex: 2000,
-      display: "flex",
-      flexDirection: "column",
-      justifyContent: "center",
-      alignItems: "center",
-    }}
-  >
-    <CircularProgress size={60} sx={{ color: "primary.main", mb: 2 }} />
-    <Typography variant="h6" color="white">
-      Processing...
-    </Typography>
-  </Box>
-);
 
 export default function Landing() {
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -342,15 +159,14 @@ export default function Landing() {
   const [isCartVisible, setIsCartVisible] = useState(false);
   const [newsletterEmail, setNewsletterEmail] = useState("");
 
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(false);
 
   const gameTypesRef = useRef<HTMLDivElement>(null);
+
   const productsRef = useRef<HTMLDivElement>(null);
+
   const clubsRef = useRef<HTMLDivElement>(null);
   const tournamentsRef = useRef<HTMLDivElement>(null);
 
@@ -364,82 +180,48 @@ export default function Landing() {
     }
   };
 
-  const clubTypes = useMemo(() => {
-    const types = new Set<string>();
-    mockClubs.forEach((club) => types.add(club.type));
-    return Array.from(types);
-  }, []);
-
-  const filteredClubs = useMemo(() => {
-    let results = mockClubs;
-
-    const lowerCaseSearch = searchTerm.toLowerCase();
-
-    if (searchTerm) {
-      results = results.filter(
-        (club) =>
-          club.name.toLowerCase().includes(lowerCaseSearch) ||
-          club.location.toLowerCase().includes(lowerCaseSearch) ||
-          club.type.toLowerCase().includes(lowerCaseSearch)
-      );
-    }
-
-    if (selectedType) {
-      results = results.filter((club) => club.type === selectedType);
-    }
-
-    const isAnyFilterApplied = searchTerm || selectedType;
-
-    if (isAnyFilterApplied) {
-      return results;
-    } else {
-      return results.slice(0, 3);
-    }
-  }, [searchTerm, selectedType]);
-
   const showToast = (message: string) => {
     setToastMessage(message);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleRegister = async (data: any) => {
-    setIsLoading(true);
+  const handleOpenLogin = () => {
+    setIsRegisterModalOpen(false);
+    setIsLoginModalOpen(true);
+  };
+  const handleOpenRegister = () => {
+    setIsLoginModalOpen(false);
+    setIsRegisterModalOpen(true);
+  };
+  const handleCloseLogin = () => setIsLoginModalOpen(false);
+  const handleCloseRegister = () => setIsRegisterModalOpen(false);
 
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+  const handleLogin = async (data: LoginData) => {
+    setIsAuthLoading(true);
 
-      if (data.email.includes("fail")) {
-        showToast("❌ Registration failed. Email is already in use.");
-      } else {
-        showToast("✅ Registration successful! Welcome to Poolly.");
-        setIsRegisterOpen(false);
-      }
-    } catch (error) {
-      showToast("❌ Network error during registration. Please try again.");
-    } finally {
-      setIsLoading(false);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setIsAuthLoading(false);
+
+    if (data.password.length < 6) {
+      showToast("Login failed. Password must be 6+ characters.");
+    } else {
+      showToast(`Welcome back, ${data.identifier}! 👋`);
+      handleCloseLogin();
     }
   };
 
-  const handleLogin = async (data: {
-    identifier: string;
-    password: string;
-  }) => {
-    setIsLoading(true);
+  const handleRegister = async (data: RegisterData) => {
+    setIsAuthLoading(true);
 
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
-
-      if (data.password === "wrong") {
-        showToast("🔒 Login failed. Incorrect credentials.");
-      } else {
-        showToast("🚀 Login successful! Redirecting...");
-        setIsLoginOpen(false);
-      }
-    } catch (error) {
-      showToast("❌ Network error during login. Please try again.");
-    } finally {
-      setIsLoading(false);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    setIsAuthLoading(false);
+    if (data.password.length < 6) {
+      showToast("Registration failed. Password must be 6+ characters.");
+    } else {
+      showToast(
+        `Registration successful for ${data.username}! Check your email. 📧`
+      );
+      handleCloseRegister();
     }
   };
 
@@ -625,28 +407,30 @@ export default function Landing() {
         minHeight: "100vh",
       }}
     >
-      {isLoading && <LoadingSpinner />}
-
-      <LoginModal
-        open={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
-        onLogin={handleLogin}
-        isLoading={isLoading}
-      />
-      <RegistrationModal
-        open={isRegisterOpen}
-        onClose={() => setIsRegisterOpen(false)}
-        onRegister={handleRegister}
-        isLoading={isLoading}
-      />
-
       <Navbar
         onScrollToGameTypes={() => scrollToSection(gameTypesRef)}
         onScrollToProducts={() => scrollToSection(productsRef)}
         onScrollToTournaments={() => scrollToSection(tournamentsRef)}
         onScrollToClubs={() => scrollToSection(clubsRef)}
-        onLoginClick={() => setIsLoginOpen(true)}
-        onRegisterClick={() => setIsRegisterOpen(true)}
+        onLoginClick={handleOpenLogin}
+        onRegisterClick={handleOpenRegister}
+      />
+
+      <LoginModal
+        open={isLoginModalOpen}
+        onClose={handleCloseLogin}
+        onLogin={handleLogin}
+        isLoading={isAuthLoading}
+        onSwitchToRegister={handleOpenRegister}
+        showToast={showToast}
+      />
+      <RegisterModal
+        open={isRegisterModalOpen}
+        onClose={handleCloseRegister}
+        onRegister={handleRegister}
+        isLoading={isAuthLoading}
+        onSwitchToLogin={handleOpenLogin}
+        showToast={showToast}
       />
 
       <Box sx={{ pt: 8 }}>
@@ -665,13 +449,7 @@ export default function Landing() {
           >
             <Box
               sx={{
-                bgcolor:
-                  toastMessage.startsWith("✅") || toastMessage.startsWith("🚀")
-                    ? "#4caf50"
-                    : toastMessage.startsWith("❌") ||
-                      toastMessage.startsWith("🔒")
-                    ? "#f44336"
-                    : "primary.main",
+                bgcolor: "primary.main",
                 color: "white",
                 p: 2,
                 borderRadius: 2,
@@ -696,6 +474,37 @@ export default function Landing() {
             overflow: "hidden",
           }}
         >
+          <Box
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              backgroundImage: "url(/about-image.jpeg)",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              zIndex: 0,
+              filter: "brightness(0.8)",
+              "@keyframes approachScreen": {
+                "0%": { transform: "scale(0.7)", opacity: 0.7 },
+                "50%": { transform: "scale(1)", opacity: 1 },
+                "100%": { transform: "scale(1.3)", opacity: 0.9 },
+              },
+              animation: "approachScreen 20s ease-in-out infinite alternate",
+            }}
+          />
+          <Box
+            sx={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              backgroundColor: "rgba(0, 0, 0, 0.7)",
+              zIndex: 1,
+            }}
+          />
           <Container maxWidth="lg" sx={{ position: "relative", zIndex: 2 }}>
             <Grid container spacing={6} alignItems="center">
               <Grid item xs={12} md={8}>
@@ -728,9 +537,20 @@ export default function Landing() {
                       lineHeight: 1.8,
                     }}
                   >
-                    Pool isn’t just a game — it’s a reflection of life itself...
-                    Here, every match tells a story — of triumph, resilience,
-                    and the relentless pursuit of the perfect shot.
+                    Pool isn’t just a game — it’s a reflection of life itself.
+                    Every shot is a choice, every ball potted a step closer to
+                    victory, and every miss a reminder that focus, patience, and
+                    composure shape our outcomes. Luck may tip the balance, but
+                    true mastery lies in awareness, precision, and the courage
+                    to keep aiming even when the odds seem uncertain.
+                    <br />
+                    <br />
+                    At our tables, we celebrate more than just competition — we
+                    celebrate growth, strategy, and connection. Pool teaches
+                    mental toughness, emotional control, and the art of staying
+                    calm when the pressure rises and the crowd stirs. Here,
+                    every match tells a story — of triumph, resilience, and the
+                    relentless pursuit of the perfect shot.
                   </Typography>
                 </Box>
                 <Button
@@ -743,6 +563,7 @@ export default function Landing() {
                     py: 1.2,
                     fontWeight: 600,
                     boxShadow: "0 4px 12px rgba(11,132,87,0.4)",
+                    "&:hover": { boxShadow: "0 6px 16px rgba(11,132,87,0.6)" },
                   }}
                 >
                   View Gear
@@ -754,7 +575,7 @@ export default function Landing() {
 
         <Box
           ref={gameTypesRef}
-          sx={{ py: { xs: 4, md: 8 }, backgroundColor: "#101010" }}
+          sx={{ py: { xs: 6, md: 10 }, backgroundColor: "#101010" }}
         >
           <GameTypes />
         </Box>
@@ -885,6 +706,37 @@ export default function Landing() {
           </Container>
         </Box>
 
+        <Box ref={clubsRef} sx={{ py: { xs: 6, md: 10 }, bgcolor: "#141414" }}>
+          <Container maxWidth="lg" sx={{ textAlign: "center" }}>
+            <Typography
+              variant="h4"
+              textAlign="center"
+              color="primary.main"
+              sx={{ mb: 4, fontWeight: 700 }}
+            >
+              Discover Local Billiards Clubs 🎱
+            </Typography>
+            <Typography variant="h6" color="#ccc" sx={{ mb: 4 }}>
+              Your home base for practice, league play, and community.
+            </Typography>
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              sx={{
+                borderRadius: "2rem",
+                px: 5,
+                py: 1.2,
+                fontWeight: 600,
+                boxShadow: "0 4px 12px rgba(11,132,87,0.4)",
+              }}
+              onClick={() => console.log("Navigate to /clubs page")}
+            >
+              Explore Club Directory
+            </Button>
+          </Container>
+        </Box>
+
         <Box ref={tournamentsRef} sx={{ py: { xs: 6, md: 10 } }}>
           <Container maxWidth="lg">
             <Typography
@@ -905,132 +757,6 @@ export default function Landing() {
           </Container>
         </Box>
 
-        <Box ref={clubsRef} sx={{ py: { xs: 6, md: 10 }, bgcolor: "#141414" }}>
-          <Container maxWidth="lg">
-            <Typography
-              variant="h4"
-              textAlign="center"
-              color="primary.main"
-              sx={{ mb: 4, fontWeight: 700 }}
-            >
-              Discover Local Billiards Clubs 🎱
-            </Typography>
-            <Typography
-              variant="h6"
-              color="#ccc"
-              sx={{ mb: 4, textAlign: "center" }}
-            >
-              Your home base for practice, league play, and community.
-            </Typography>
-
-            <Box mb={3} sx={{ maxWidth: 600, mx: "auto" }}>
-              <TextField
-                fullWidth
-                variant="outlined"
-                placeholder="Search clubs by name, location, or type..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <SearchIcon sx={{ color: "primary.main", mr: 1 }} />
-                  ),
-                  sx: {
-                    borderRadius: 8,
-                    bgcolor: "#202020",
-                    color: "white",
-                    "& fieldset": { borderColor: "primary.main" },
-                    "&:hover fieldset": { borderColor: "primary.light" },
-                    "&.Mui-focused fieldset": {
-                      borderColor: "primary.main",
-                      borderWidth: "2px",
-                    },
-                    "& input": { color: "white" },
-                  },
-                }}
-              />
-            </Box>
-
-            <Stack
-              direction="row"
-              spacing={1}
-              justifyContent="center"
-              mb={4}
-              flexWrap="wrap"
-            >
-              <Chip
-                label="All Types"
-                onClick={() => setSelectedType(null)}
-                color={selectedType === null ? "primary" : "default"}
-                variant={selectedType === null ? "filled" : "outlined"}
-                sx={{
-                  color: selectedType === null ? "black" : "white",
-                  borderColor: "primary.main",
-                }}
-              />
-              {clubTypes.map((type) => (
-                <Chip
-                  key={type}
-                  label={type}
-                  onClick={() => setSelectedType(type)}
-                  color={selectedType === type ? "primary" : "default"}
-                  variant={selectedType === type ? "filled" : "outlined"}
-                  sx={{
-                    color: selectedType === type ? "black" : "white",
-                    borderColor: "primary.main",
-                  }}
-                />
-              ))}
-            </Stack>
-
-            <Grid container spacing={4} alignItems="stretch">
-              {filteredClubs.length === 0 ? (
-                <Grid item xs={12}>
-                  <Typography
-                    textAlign="center"
-                    variant="h6"
-                    color="#ccc"
-                    mt={4}
-                    p={3}
-                    sx={{ border: "1px dashed #444", borderRadius: 2 }}
-                  >
-                    😔 No clubs matched your criteria. Try a different search or
-                    filter!
-                  </Typography>
-                </Grid>
-              ) : (
-                filteredClubs.map((club) => (
-                  <Grid item xs={12} sm={6} md={4} key={club.id}>
-                    <ClubCard club={club} />
-                  </Grid>
-                ))
-              )}
-            </Grid>
-
-            <Box textAlign="center" mt={6}>
-              {(searchTerm || selectedType) && (
-                <Typography variant="body2" color="#aaa" mb={2}>
-                  Showing **{filteredClubs.length}** matching club(s).
-                </Typography>
-              )}
-              <Button
-                variant="contained"
-                color="primary"
-                size="large"
-                sx={{
-                  borderRadius: "2rem",
-                  px: 5,
-                  py: 1.2,
-                  fontWeight: 600,
-                  boxShadow: "0 4px 12px rgba(11,132,87,0.4)",
-                }}
-                onClick={() => console.log("Navigate to /clubs page")}
-              >
-                Explore Full Club Directory
-              </Button>
-            </Box>
-          </Container>
-        </Box>
-
         <Container maxWidth="md" sx={{ py: { xs: 6, md: 10 } }}>
           <Typography
             variant="h4"
@@ -1046,58 +772,102 @@ export default function Landing() {
           <Container maxWidth="lg">
             <Grid container spacing={4}>
               <Grid item xs={12} md={4}>
-                <Typography variant="h6" color="primary.main" gutterBottom>
+                <Typography
+                  variant="h6"
+                  sx={{ color: "primary.main", fontWeight: 700, mb: 1 }}
+                >
                   Poolly
                 </Typography>
-                <Typography variant="body2" color="#ccc">
-                  Your premium resource for competitive billiards, gear, and
-                  club discovery.
+                <Typography
+                  variant="body2"
+                  sx={{ color: "rgba(255,255,255,0.7)" }}
+                >
+                  Premium gear and community for pool enthusiasts around the
+                  world.
                 </Typography>
               </Grid>
-              <Grid item xs={6} md={2}>
-                <Typography variant="subtitle1" fontWeight={700} mb={1}>
+              <Grid item xs={6} md={4}>
+                <Typography
+                  variant="h6"
+                  sx={{ color: "primary.main", fontWeight: 700, mb: 1 }}
+                >
                   Quick Links
                 </Typography>
-                <Stack spacing={0.5}></Stack>
+                {["About Us", "Our Services", "Contact", "Clubs"].map(
+                  (link) => (
+                    <Typography key={link} variant="body2" sx={{ mb: 0.5 }}>
+                      {link}
+                    </Typography>
+                  )
+                )}
               </Grid>
-              <Grid item xs={6} md={2}>
-                <Typography variant="subtitle1" fontWeight={700} mb={1}>
-                  Support
-                </Typography>
-                <Stack spacing={0.5}></Stack>
-              </Grid>
-              <Grid item xs={12} md={4}>
-                <Typography variant="subtitle1" fontWeight={700} mb={1}>
+              <Grid item xs={6} md={4}>
+                <Typography
+                  variant="h6"
+                  sx={{ color: "primary.main", fontWeight: 700, mb: 1 }}
+                >
                   Newsletter
                 </Typography>
-                <Typography variant="body2" color="#ccc" mb={2}>
-                  Stay updated with the latest tournaments and exclusive gear.
+                <Typography
+                  variant="body2"
+                  sx={{ color: "rgba(255,255,255,0.7)", mb: 2 }}
+                >
+                  Subscribe for pool updates & tournaments.
                 </Typography>
-                <Stack direction="row" spacing={1}>
+                <Box sx={{ mt: 2, display: "flex" }}>
                   <TextField
-                    size="small"
-                    placeholder="Enter your email"
-                    variant="filled"
+                    type="email"
+                    placeholder="Your email"
                     value={newsletterEmail}
                     onChange={(e) => setNewsletterEmail(e.target.value)}
+                    variant="filled"
+                    size="small"
                     sx={{
-                      input: { color: "white" },
-                      "& .MuiFilledInput-root": { bgcolor: "#2a2a2a" },
+                      flex: 1,
+                      "& .MuiFilledInput-root": {
+                        padding: 0,
+                        borderRadius: "8px 0 0 8px",
+                        backgroundColor: "#333",
+                        color: "#fff",
+                        height: 48,
+                        "&:before": { borderBottom: "none" },
+                        "&:after": { borderBottom: "none" },
+                        "&:hover:not(.Mui-disabled):before": {
+                          borderBottom: "none",
+                        },
+                      },
+                      "& input": {
+                        padding: "12px",
+                        height: 24,
+                      },
                     }}
+                    inputProps={{ style: { color: "white" } }}
                   />
                   <Button
                     variant="contained"
-                    color="primary"
                     onClick={handleNewsletterSubscribe}
+                    sx={{
+                      backgroundColor: "primary.main",
+                      color: "#fff",
+                      fontWeight: 600,
+                      borderRadius: "0 8px 8px 0",
+                      padding: "12px 20px",
+                      height: 48,
+                      "&:hover": { backgroundColor: "#0a6a46" },
+                    }}
                   >
-                    Subscribe
+                    Send
                   </Button>
-                </Stack>
+                </Box>
               </Grid>
             </Grid>
-            <Divider sx={{ my: 4, bgcolor: "#333" }} />
-            <Typography variant="body2" textAlign="center" color="#777">
-              © {new Date().getFullYear()} Poolly Inc. All rights reserved.
+            <Divider sx={{ my: 4, bgcolor: "rgba(255,255,255,0.1)" }} />
+            <Typography
+              textAlign="center"
+              variant="body2"
+              sx={{ color: "rgba(255,255,255,0.6)" }}
+            >
+              © {new Date().getFullYear()} Poolly. All rights reserved.
             </Typography>
           </Container>
         </Box>

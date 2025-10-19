@@ -1,6 +1,3 @@
-/**
- * Interface for a detailed game rule entry.
- */
 interface GameRule {
   title: string;
   sections: {
@@ -9,10 +6,6 @@ interface GameRule {
   }[];
 }
 
-/**
- * Comprehensive, beginner-friendly pool & snooker rules.
- * Each rule is written to be digestible for both casual players and learners.
- */
 export const GameRules: Record<string, GameRule> = {
   "8-Ball Pool": {
     title: "Standard 8-Ball Pool Rules ",

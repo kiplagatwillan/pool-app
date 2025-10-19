@@ -7,15 +7,19 @@ import {
   DialogContent,
   DialogTitle,
   Typography,
-  CircularProgress, // Added for Spinner
-  Box, // Added for Spinner
+  CircularProgress,
+  Box,
+  Link,
+  Stack,
 } from "@mui/material";
 
 interface LoginModalProps {
   open: boolean;
   onClose: () => void;
-  onLogin: (data: { identifier: string; password: string }) => void; // Handler passed from Landing
-  isLoading: boolean; // Loading state passed from Landing
+  onLogin: (data: { identifier: string; password: string }) => void;
+  isLoading: boolean;
+  onSwitchToRegister: () => void;
+  showToast: (message: string) => void;
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({
@@ -23,13 +27,15 @@ const LoginModal: React.FC<LoginModalProps> = ({
   onClose,
   onLogin,
   isLoading,
+  onSwitchToRegister,
+  showToast,
 }) => {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = () => {
     if (!identifier || !password) {
-      alert("Please enter both email/username and password.");
+      showToast("Please enter both email/username and password.");
       return;
     }
     onLogin({ identifier, password });
@@ -48,49 +54,69 @@ const LoginModal: React.FC<LoginModalProps> = ({
           variant="h5"
           sx={{ color: "primary.main", fontWeight: 700 }}
         >
-          Welcome Back
+          Sign In to Poolly
         </Typography>
       </DialogTitle>
       <DialogContent>
         <Typography sx={{ mb: 2, color: "#ccc" }}>
           Sign in to access your profile and track your tournament progress.
         </Typography>
-        <TextField
-          autoFocus
-          margin="dense"
-          label="Email or Username"
-          type="text"
-          fullWidth
-          variant="filled"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          disabled={isLoading}
-          sx={{
-            input: { color: "white" },
-            "& .MuiFilledInput-root": { bgcolor: "#2a2a2a" },
-          }}
-          InputLabelProps={{ style: { color: "#ccc" } }}
-        />
-        <TextField
-          margin="dense"
-          label="Password"
-          type="password"
-          fullWidth
-          variant="filled"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={isLoading}
-          sx={{
-            input: { color: "white" },
-            "& .MuiFilledInput-root": { bgcolor: "#2a2a2a" },
-          }}
-          InputLabelProps={{ style: { color: "#ccc" } }}
-        />
-        {isLoading && (
-          <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
-            <CircularProgress color="primary" size={24} />
-          </Box>
-        )}
+        <Stack spacing={2} component="form" noValidate autoComplete="off">
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Email or Username"
+            type="text"
+            fullWidth
+            variant="filled"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            disabled={isLoading}
+            sx={{
+              input: { color: "white" },
+              "& .MuiFilledInput-root": { bgcolor: "#2a2a2a" },
+            }}
+            InputLabelProps={{ style: { color: "#ccc" } }}
+          />
+          <TextField
+            margin="dense"
+            label="Password"
+            type="password"
+            fullWidth
+            variant="filled"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
+            sx={{
+              input: { color: "white" },
+              "& .MuiFilledInput-root": { bgcolor: "#2a2a2a" },
+            }}
+            InputLabelProps={{ style: { color: "#ccc" } }}
+          />
+          {isLoading && (
+            <Box sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
+              <CircularProgress color="primary" size={24} />
+            </Box>
+          )}
+        </Stack>
+        <Typography
+          variant="body2"
+          align="center"
+          sx={{ mt: 3, color: "#b3b3b3" }}
+        >
+          Don't have an account?{" "}
+          <Link
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              onSwitchToRegister();
+            }}
+            color="primary.main"
+            sx={{ fontWeight: 600, cursor: "pointer" }}
+          >
+            Register here.
+          </Link>
+        </Typography>
       </DialogContent>
       <DialogActions sx={{ p: 3 }}>
         <Button onClick={onClose} sx={{ color: "#ccc" }} disabled={isLoading}>
