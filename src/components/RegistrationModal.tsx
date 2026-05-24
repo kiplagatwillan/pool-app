@@ -8,15 +8,15 @@ import {
   DialogTitle,
   Typography,
   Grid,
-  CircularProgress, // Added for Spinner
-  Box, // Added for Spinner
+  CircularProgress, 
+  Box, 
 } from "@mui/material";
 
 interface RegistrationModalProps {
   open: boolean;
   onClose: () => void;
-  onRegister: (data: any) => void; // Handler passed from Landing
-  isLoading: boolean; // Loading state passed from Landing
+  onRegister: (data: any) => void; 
+  isLoading: boolean; 
 }
 
 const RegistrationModal: React.FC<RegistrationModalProps> = ({
@@ -38,17 +38,16 @@ const RegistrationModal: React.FC<RegistrationModalProps> = ({
   };
 
   const handleSubmit = () => {
-    // Basic client-side validation
+    
     if (!formData.email || formData.password.length < 6) {
       alert(
         "Please enter a valid email and a password of at least 6 characters."
       );
       return;
     }
-    // Call the async handler passed from the parent
+    
     onRegister(formData);
-    // Note: onClose should happen after successful registration within the onRegister handler.
-  };
+    };
 
   return (
     <Dialog
@@ -71,7 +70,7 @@ const RegistrationModal: React.FC<RegistrationModalProps> = ({
           Create your account to unlock exclusive features and gear.
         </Typography>
         <Grid container spacing={2}>
-          {/* ... (First Name, Last Name, Username, Email, Password TextFields remain the same) ... */}
+         
           <Grid item xs={6}>
             <TextField
               autoFocus

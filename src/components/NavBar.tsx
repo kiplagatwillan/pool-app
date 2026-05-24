@@ -8,8 +8,6 @@ import {
   IconButton,
   Menu,
   MenuItem,
-  useMediaQuery,
-  useTheme,
   Divider,
   Container,
 } from "@mui/material";
@@ -40,8 +38,6 @@ const Navbar: React.FC<NavbarProps> = ({
   onRegisterClick,
 }) => {
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-
-  const theme = useTheme();
 
   const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);

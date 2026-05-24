@@ -25,7 +25,7 @@ import RegisterModal from "../components/RegistrationModal";
 import LoginModal from "../components/LoginModal";
 
 import { motion } from "framer-motion";
-import React, { useState, useRef, type RefObject } from "react";
+import { useState, useRef, type RefObject } from "react";
 
 type CombinedOffering = {
   title: string;
@@ -421,16 +421,15 @@ export default function Landing() {
         onClose={handleCloseLogin}
         onLogin={handleLogin}
         isLoading={isAuthLoading}
-        onSwitchToRegister={handleOpenRegister}
-        showToast={showToast}
-      />
+        onSwitchToRegister={handleOpenRegister} showToast={function (): void {
+          throw new Error("Function not implemented.");
+        } }      />
       <RegisterModal
         open={isRegisterModalOpen}
         onClose={handleCloseRegister}
         onRegister={handleRegister}
         isLoading={isAuthLoading}
-        onSwitchToLogin={handleOpenLogin}
-        showToast={showToast}
+        
       />
 
       <Box sx={{ pt: 8 }}>
