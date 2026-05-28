@@ -6,18 +6,19 @@ import {
   Button,
   Box,
   IconButton,
-  Menu,
-  MenuItem,
+  Drawer,
+  List,
+  ListItemButton,
+  ListItemText,
   Divider,
   Container,
+  useScrollTrigger,
+  alpha,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
-import SportsTennisIcon from "@mui/icons-material/SportsTennis";
-
-interface NavLink {
-  label: string;
-  onClick: () => void;
-}
+import CloseIcon from "@mui/icons-material/Close";
+import { motion, AnimatePresence } from "framer-motion";
+import { COLORS } from "../theme";
 
 export interface NavbarProps {
   onScrollToGameTypes: () => void;
@@ -28,206 +29,352 @@ export interface NavbarProps {
   onRegisterClick: () => void;
 }
 
+interface NavLink {
+  label: string;
+  onClick: () => void;
+}
+
+// Pool ball SVG logo mark
+const PoolLogo = () => (
+  <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="16" cy="16" r="15" fill={COLORS.green} />
+    <circle cx="16" cy="16" r="15" stroke={COLORS.gold} strokeWidth="1" strokeOpacity="0.6" />
+    {/* stripe */}
+    <rect x="1" y="11" width="30" height="10" fill="#0a0d0b" opacity="0.55" />
+    {/* 8 */}
+    <text x="50%" y="54%" dominantBaseline="middle" textAnchor="middle"
+      fontSize="13" fontWeight="800" fontFamily="DM Sans, sans-serif" fill="#fff">
+      8
+    </text>
+    {/* glare */}
+    <ellipse cx="11" cy="10" rx="3.5" ry="2" fill="white" opacity="0.18" />
+  </svg>
+);
+
 const Navbar: React.FC<NavbarProps> = ({
   onScrollToGameTypes,
   onScrollToProducts,
   onScrollToTournaments,
   onScrollToClubs,
-
   onLoginClick,
   onRegisterClick,
 }) => {
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [activeLink, setActiveLink] = useState("Home");
 
-  const handleMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleMenuClose = () => {
-    setAnchorEl(null);
-  };
+  const scrolled = useScrollTrigger({ disableHysteresis: true, threshold: 40 });
 
   const navLinks: NavLink[] = [
-    {
-      label: "Home",
-      onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }),
-    },
-    { label: "Game Types", onClick: onScrollToGameTypes },
+    { label: "Home",        onClick: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { label: "Game Types",  onClick: onScrollToGameTypes },
     { label: "Tournaments", onClick: onScrollToTournaments },
-    { label: "Clubs", onClick: onScrollToClubs },
-    { label: "Equipment", onClick: onScrollToProducts },
+    { label: "Clubs",       onClick: onScrollToClubs },
+    { label: "Equipment",   onClick: onScrollToProducts },
   ];
 
-  const handleMenuItemClick = (onClick: () => void) => {
-    handleMenuClose();
-    onClick();
+  const handleNavClick = (link: NavLink) => {
+    setActiveLink(link.label);
+    link.onClick();
+    setDrawerOpen(false);
   };
 
   return (
-    <AppBar
-      position="fixed"
-      sx={{
-        bgcolor: "rgba(0, 0, 0, 0.95)",
-        backdropFilter: "blur(5px)",
-        boxShadow: "0 2px 10px rgba(11, 132, 87, 0.4)",
-      }}
-    >
-      <Container maxWidth="lg">
-        <Toolbar disableGutters>
-          <SportsTennisIcon
+    <>
+      <AppBar
+        position="fixed"
+        elevation={0}
+        sx={{
+          transition: "all 0.3s ease",
+          borderBottom: scrolled
+            ? `1px solid ${alpha(COLORS.green, 0.2)}`
+            : "1px solid transparent",
+          boxShadow: scrolled
+            ? `0 4px 32px rgba(0,0,0,0.6), 0 1px 0 ${alpha(COLORS.green, 0.15)}`
+            : "none",
+        }}
+      >
+        <Container maxWidth="xl">
+          <Toolbar
+            disableGutters
             sx={{
-              display: { xs: "none", md: "flex" },
-              mr: 1,
-              color: "primary.main",
-            }}
-          />
-          <Typography
-            variant="h6"
-            noWrap
-            component="a"
-            href="/"
-            sx={{
-              mr: 2,
-              display: { xs: "none", md: "flex" },
-              fontWeight: 800,
-              letterSpacing: ".1rem",
-              color: "inherit",
-              textDecoration: "none",
+              height: { xs: 64, md: 72 },
+              gap: 1,
             }}
           >
-            Poolly
-          </Typography>
+            {/* ── Logo ─────────────────────────────────────────────────── */}
+            <Box
+              component="a"
+              href="/"
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1.5,
+                textDecoration: "none",
+                mr: { xs: 0, md: 4 },
+                flexShrink: 0,
+              }}
+            >
+              <motion.div whileHover={{ rotate: [0, -8, 8, 0] }} transition={{ duration: 0.5 }}>
+                <PoolLogo />
+              </motion.div>
+              <Box>
+                <Typography
+                  sx={{
+                    fontFamily:    "'Cormorant Garamond', serif",
+                    fontWeight:    700,
+                    fontSize:      "1.45rem",
+                    letterSpacing: "0.04em",
+                    color:         COLORS.textPrimary,
+                    lineHeight:    1,
+                    display:       { xs: "none", sm: "block" },
+                  }}
+                >
+                  POOLLY
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize:      "0.58rem",
+                    letterSpacing: "0.22em",
+                    color:         COLORS.gold,
+                    fontWeight:    600,
+                    textTransform: "uppercase",
+                    lineHeight:    1,
+                    display:       { xs: "none", sm: "block" },
+                  }}
+                >
+                  Play · Compete · Win
+                </Typography>
+              </Box>
+            </Box>
 
-          <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
-            {navLinks.map((link) => (
+            {/* ── Desktop nav links ─────────────────────────────────────── */}
+            <Box
+              sx={{
+                flexGrow: 1,
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+                gap: 0.5,
+              }}
+            >
+              {navLinks.map((link) => {
+                const isActive = activeLink === link.label;
+                return (
+                  <Box key={link.label} sx={{ position: "relative" }}>
+                    <Button
+                      onClick={() => handleNavClick(link)}
+                      sx={{
+                        color:      isActive ? COLORS.textPrimary : COLORS.textSecondary,
+                        fontWeight: isActive ? 600 : 400,
+                        fontSize:   "0.875rem",
+                        px:         2,
+                        py:         1,
+                        borderRadius: "8px",
+                        "&:hover": {
+                          color:           COLORS.textPrimary,
+                          backgroundColor: alpha(COLORS.green, 0.08),
+                        },
+                        transition: "all 0.2s ease",
+                      }}
+                    >
+                      {link.label}
+                    </Button>
+                    {/* Active underline */}
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          layoutId="activeUnderline"
+                          initial={{ opacity: 0, scaleX: 0 }}
+                          animate={{ opacity: 1, scaleX: 1 }}
+                          exit={{ opacity: 0, scaleX: 0 }}
+                          style={{
+                            position:        "absolute",
+                            bottom:          2,
+                            left:            "50%",
+                            transform:       "translateX(-50%)",
+                            width:           "60%",
+                            height:          2,
+                            background:      `linear-gradient(90deg, ${COLORS.green}, ${COLORS.gold})`,
+                            borderRadius:    2,
+                          }}
+                        />
+                      )}
+                    </AnimatePresence>
+                  </Box>
+                );
+              })}
+            </Box>
+
+            {/* ── Desktop auth buttons ──────────────────────────────────── */}
+            <Box
+              sx={{
+                display: { xs: "none", md: "flex" },
+                alignItems: "center",
+                gap: 1.5,
+                ml: 2,
+              }}
+            >
               <Button
-                key={link.label}
-                onClick={link.onClick}
+                onClick={onLoginClick}
+                variant="outlined"
+                color="primary"
+                size="small"
+                sx={{ px: 2.5, py: 0.9, fontSize: "0.85rem" }}
+              >
+                Sign In
+              </Button>
+              <Button
+                onClick={onRegisterClick}
+                variant="contained"
+                color="primary"
+                size="small"
+                sx={{ px: 2.5, py: 0.9, fontSize: "0.85rem" }}
+              >
+                Join Now
+              </Button>
+            </Box>
+
+            {/* ── Mobile: logo text + hamburger ───────────────────────── */}
+            <Typography
+              sx={{
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 700,
+                fontSize:   "1.3rem",
+                letterSpacing: "0.06em",
+                color:      COLORS.textPrimary,
+                flexGrow:   1,
+                display:    { xs: "block", sm: "none" },
+                ml: 1,
+              }}
+            >
+              POOLLY
+            </Typography>
+
+            <Box sx={{ display: { xs: "flex", md: "none" } }}>
+              <IconButton
+                onClick={() => setDrawerOpen(true)}
                 sx={{
-                  my: 2,
-                  color: "white",
-                  display: "block",
-                  fontWeight: 600,
-                  "&:hover": { color: "primary.main" },
+                  color: COLORS.textPrimary,
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: "10px",
+                  p: 0.8,
                 }}
               >
-                {link.label}
-              </Button>
-            ))}
-          </Box>
+                <MenuIcon fontSize="small" />
+              </IconButton>
+            </Box>
+          </Toolbar>
+        </Container>
+      </AppBar>
 
-          <Box sx={{ flexGrow: 0, display: { xs: "none", md: "flex" } }}>
-            <Button
-              onClick={onRegisterClick}
-              variant="contained"
-              color="primary"
+      {/* ── Mobile Drawer ─────────────────────────────────────────────── */}
+      <Drawer
+        anchor="right"
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        PaperProps={{
+          sx: {
+            width: 300,
+            backgroundColor: alpha(COLORS.bg0, 0.97),
+            backdropFilter: "blur(24px)",
+            borderLeft: `1px solid ${COLORS.border}`,
+            p: 0,
+          },
+        }}
+      >
+        {/* Drawer header */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            px: 3,
+            py: 2.5,
+            borderBottom: `1px solid ${COLORS.border}`,
+          }}
+        >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+            <PoolLogo />
+            <Typography
               sx={{
-                mr: 1,
-                borderRadius: "2rem",
-                fontWeight: 600,
-                boxShadow: "0 4px 10px rgba(11,132,87,0.4)",
+                fontFamily: "'Cormorant Garamond', serif",
+                fontWeight: 700,
+                fontSize:   "1.2rem",
+                color:      COLORS.textPrimary,
+                letterSpacing: "0.06em",
               }}
             >
-              Register
-            </Button>
-
-            <Button
-              onClick={onLoginClick}
-              variant="outlined"
-              sx={{
-                borderRadius: "2rem",
-                fontWeight: 600,
-                borderColor: "primary.main",
-                color: "primary.main",
-                "&:hover": { borderColor: "#fff", color: "#fff" },
-              }}
-            >
-              Login
-            </Button>
+              POOLLY
+            </Typography>
           </Box>
-
-          <SportsTennisIcon
-            sx={{
-              display: { xs: "flex", md: "none" },
-              mr: 1,
-              color: "primary.main",
-            }}
-          />
-          <Typography
-            variant="h5"
-            noWrap
-            component="a"
-            href="/"
-            sx={{
-              mr: 2,
-              display: { xs: "flex", md: "none" },
-              flexGrow: 1,
-              fontWeight: 800,
-              letterSpacing: ".1rem",
-              color: "inherit",
-              textDecoration: "none",
-            }}
+          <IconButton
+            onClick={() => setDrawerOpen(false)}
+            sx={{ color: COLORS.textSecondary, p: 0.5 }}
           >
-            Poolly
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Box>
+
+        {/* Nav links */}
+        <List sx={{ pt: 2, px: 1.5 }}>
+          {navLinks.map((link) => {
+            const isActive = activeLink === link.label;
+            return (
+              <ListItemButton
+                key={link.label}
+                onClick={() => handleNavClick(link)}
+                sx={{
+                  borderRadius: "10px",
+                  mb: 0.5,
+                  backgroundColor: isActive ? alpha(COLORS.green, 0.1) : "transparent",
+                  borderLeft: isActive ? `3px solid ${COLORS.green}` : "3px solid transparent",
+                  "&:hover": {
+                    backgroundColor: alpha(COLORS.green, 0.08),
+                  },
+                }}
+              >
+                <ListItemText
+                  primary={link.label}
+                  primaryTypographyProps={{
+                    fontWeight: isActive ? 600 : 400,
+                    color:      isActive ? COLORS.textPrimary : COLORS.textSecondary,
+                    fontSize:   "0.95rem",
+                  }}
+                />
+              </ListItemButton>
+            );
+          })}
+        </List>
+
+        <Divider sx={{ mx: 3, my: 2, borderColor: COLORS.border }} />
+
+        {/* Auth buttons */}
+        <Box sx={{ px: 3, display: "flex", flexDirection: "column", gap: 1.5 }}>
+          <Button
+            fullWidth
+            variant="outlined"
+            color="primary"
+            onClick={() => { setDrawerOpen(false); onLoginClick(); }}
+          >
+            Sign In
+          </Button>
+          <Button
+            fullWidth
+            variant="contained"
+            color="primary"
+            onClick={() => { setDrawerOpen(false); onRegisterClick(); }}
+          >
+            Join Now
+          </Button>
+        </Box>
+
+        {/* Footer tag */}
+        <Box sx={{ position: "absolute", bottom: 24, left: 0, right: 0, textAlign: "center" }}>
+          <Typography sx={{ fontSize: "0.65rem", color: COLORS.textMuted, letterSpacing: "0.12em", textTransform: "uppercase" }}>
+            The ultimate pool experience
           </Typography>
-
-          <Box sx={{ flexGrow: 0, display: { xs: "flex", md: "none" } }}>
-            <IconButton
-              size="large"
-              aria-label="account of current user"
-              aria-controls="menu-appbar"
-              aria-haspopup="true"
-              onClick={handleMenuOpen}
-              color="inherit"
-            >
-              <MenuIcon />
-            </IconButton>
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorEl}
-              anchorOrigin={{
-                vertical: "bottom",
-                horizontal: "right",
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: "top",
-                horizontal: "right",
-              }}
-              open={Boolean(anchorEl)}
-              onClose={handleMenuClose}
-              sx={{
-                display: { xs: "block", md: "none" },
-                "& .MuiPaper-root": { bgcolor: "#1a1a1a" },
-              }}
-            >
-              {navLinks.map((link) => (
-                <MenuItem
-                  key={link.label}
-                  onClick={() => handleMenuItemClick(link.onClick)}
-                >
-                  <Typography textAlign="center" color="white">
-                    {link.label}
-                  </Typography>
-                </MenuItem>
-              ))}
-              <Divider sx={{ bgcolor: "rgba(255,255,255,0.1)" }} />
-
-              <MenuItem onClick={() => handleMenuItemClick(onRegisterClick)}>
-                <Typography textAlign="center" color="primary.main">
-                  Register
-                </Typography>
-              </MenuItem>
-              <MenuItem onClick={() => handleMenuItemClick(onLoginClick)}>
-                <Typography textAlign="center" color="primary.main">
-                  Login
-                </Typography>
-              </MenuItem>
-            </Menu>
-          </Box>
-        </Toolbar>
-      </Container>
-    </AppBar>
+        </Box>
+      </Drawer>
+    </>
   );
 };
 

@@ -1,4 +1,4 @@
-// JSX runtime handles React import
+
 import { Container, Typography } from "@mui/material";
 
 export default function Products() {

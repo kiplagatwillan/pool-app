@@ -1,4 +1,4 @@
-// JSX runtime handles React import
+
 import {
   Card,
   CardMedia,
@@ -24,7 +24,7 @@ export default function ProductCard({ name, price, image }: Props) {
         overflow: "hidden",
         boxShadow: 3,
         transition: "transform 0.3s ease, box-shadow 0.3s ease",
-        // MANDATORY for uniform height: ensure the card fills the grid item
+        
         height: "100%",
         display: "flex",
         flexDirection: "column",
